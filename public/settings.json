@@ -1,0 +1,12 @@
+{
+  "_readme": "Runtime settings for ravandi.ai. Retune the animation here instead of editing source. Loaded by src/scripts/settings.ts on every page load; any key that is missing or malformed falls back to the default compiled into src/scripts/emergence.ts.",
+  "_units": "holdTime is in seconds. speed is a multiplier on playback: 2 runs twice as fast, 0.5 half. mono drops the accent colour and draws in ink only.",
+  "emergence": {
+    "_note": "Right-hand panel: 340 particles easing between ten formations, molecule to organism.",
+    "speed": 1.3,
+    "holdTime": 3.8,
+    "linkStrength": 1,
+    "mouseForce": 0.5,
+    "mono": false
+  }
+}

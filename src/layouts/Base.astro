@@ -3,18 +3,39 @@ import '../styles/global.css';
 
 /**
  * The page's <head>. Astro renders this to static HTML at build time, so
- * crawlers that don't execute JavaScript still see the full page.
+ * crawlers that do not execute JavaScript — Bing, LinkedIn, Slack, and the LLM
+ * crawlers — see the full page, not an empty root div.
+ *
+ * Template shared with the DiligenceBio site (Modernist design system).
  */
 export interface Props {
   title: string;
   description: string;
+  /** Absolute or root-relative path to the social preview image. */
   image?: string;
+  /** Set true on pages that should not be indexed. */
+  noindex?: boolean;
 }
 
-const { title, description, image = '/images/cyrus-headshot.jpg' } = Astro.props;
+const { title, description, image = '/images/cyrus-headshot.jpg', noindex = false } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(image, Astro.site).href;
+
+// Person schema: what search engines and AI assistants read to answer "who is
+// Cyrus Ravandi". Deliberately minimal — no employer, no job title.
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Cyrus B. Ravandi',
+  url: 'https://ravandi.ai',
+  image: ogImage,
+  sameAs: [
+    'https://www.linkedin.com/in/CyrusRavandi',
+    'https://github.com/bravandi',
+    'https://scholar.google.com/citations?user=2HOmPGcAAAAJ',
+  ],
+};
 ---
 
 <!doctype html>
@@ -23,6 +44,15 @@ const ogImage = new URL(image, Astro.site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+
+    <!-- The ground, inline and first, so the page never flashes white before
+         global.css arrives. Keep in step with --color-bg in global.css. -->
+    <style is:inline>
+      html,
+      body {
+        background: #f3f2f2;
+      }
+    </style>
 
     <!-- Google tag (gtag.js) -->
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-GV8PLT9305"></script>
@@ -38,8 +68,7 @@ const ogImage = new URL(image, Astro.site).href;
     <!-- End Google tag (gtag.js) -->
 
     <!-- Google Tag Manager. `is:inline` keeps Astro from bundling this into a
-      deferred module — GTM has to run inline, as high in <head> as it can,
-      and charset/viewport must stay ahead of it per the HTML spec. -->
+      deferred module — GTM has to run inline, as high in <head> as it can. -->
     <script is:inline>
       (function (w, d, s, l, i) {
         w[l] = w[l] || [];
@@ -57,8 +86,9 @@ const ogImage = new URL(image, Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Cyrus B. Ravandi" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -70,18 +100,65 @@ const ogImage = new URL(image, Astro.site).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg?v=4" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png?v=4" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png?v=4" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <link
-      rel="preload"
-      href="/fonts/IRANSansX-Regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <!-- The latin subset covers the visible copy; preloading it removes a
+         render-blocking round trip on the largest text (the h1). -->
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+
+    <!-- Fade in once the copy column exists, as the DiligenceBio template
+         does. The 1.2s deadline is the safety net: the body reveals itself
+         even if the content probe never matches. -->
+    <script is:inline>
+      (function () {
+        if (window.__pageFade) return;
+        window.__pageFade = true;
+        var d = document;
+
+        var st = d.createElement('style');
+        st.textContent = 'body { opacity: 0; }';
+        (d.head || d.documentElement).appendChild(st);
+
+        function reveal() {
+          if (!d.body) return;
+          d.body.style.transition = 'opacity 0.3s ease';
+          d.body.style.opacity = '0';
+          st.remove();
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              d.body.style.opacity = '1';
+              setTimeout(function () {
+                d.body.style.transition = '';
+                d.body.style.opacity = '';
+              }, 400);
+            });
+          });
+        }
+
+        var t0 = Date.now();
+        (function check() {
+          var ready = d.body && (d.querySelector('[data-page-copy], main') || Date.now() - t0 > 1200);
+          if (ready) reveal();
+          else setTimeout(check, 40);
+        })();
+
+        // Restored from bfcache: make sure nothing is left faded out.
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted && d.body) {
+            st.remove();
+            d.body.style.opacity = '1';
+            d.body.style.transition = '';
+          }
+        });
+      })();
+    </script>
+
+    <slot name="head" />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->

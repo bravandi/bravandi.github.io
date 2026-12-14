@@ -1,0 +1,188 @@
+---
+/**
+ * Site header, in the DiligenceBio template's style. A single-page site, so
+ * the links are anchors into the copy column — the browser scrolls that
+ * column, not the document, to bring each section into view.
+ */
+const links = [
+  { href: '#beliefs', label: 'Beliefs' },
+  { href: '#work', label: 'Work' },
+  { href: '#writing', label: 'Writing' },
+];
+---
+
+<header class="nav-bar">
+  <a class="brand" href="/">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Cyrus B. Ravandi</span>
+    <span class="brand-tag" data-brand-tag>Scientific AI</span>
+  </a>
+
+  <nav class="nav-links" aria-label="Primary">
+    {
+      links.map(({ href, label }) => (
+        <a class="nav-link" href={href}>
+          {label}
+        </a>
+      ))
+    }
+    <a class="btn btn-primary nav-cta" href="mailto:cyrus@ravandi.ai">Write to me</a>
+    <span class="nav-break" aria-hidden="true"></span>
+  </nav>
+</header>
+
+<style>
+  .nav-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: 18px 32px;
+    border-bottom: 2px solid var(--color-divider);
+    flex: none;
+    background: var(--color-bg);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--color-text);
+    text-decoration: none;
+    flex: none;
+  }
+
+  /* A plain accent square in place of a logo: the mark the template's
+     eyebrow and legend already use. */
+  .brand-mark {
+    align-self: center;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    background: var(--color-accent);
+  }
+
+  .brand-name {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .brand-tag {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-neutral-600);
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: clamp(12px, 2.2vw, 28px);
+  }
+
+  .nav-link {
+    font-size: clamp(13px, 1.25vw, 15px);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    color: var(--color-accent);
+  }
+
+  .nav-cta {
+    padding: 9px 14px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* Only exists to end the first row once the nav wraps; see below. */
+  .nav-break {
+    display: none;
+  }
+
+  /* Below this the nav becomes two rows — brand and button, then the links. */
+  @media (max-width: 760px) {
+    .nav-bar {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      padding: 14px 20px;
+      gap: 12px 18px;
+    }
+
+    .nav-links {
+      display: contents;
+    }
+
+    .brand {
+      order: 1;
+      flex-wrap: wrap;
+      row-gap: 2px;
+      max-width: calc(100% - 140px);
+    }
+
+    .nav-cta {
+      order: 2;
+      margin-left: auto;
+      padding: 8px 12px;
+      font-size: 11px;
+    }
+
+    .nav-break {
+      display: block;
+      order: 3;
+      flex-basis: 100%;
+      height: 0;
+    }
+
+    .nav-link {
+      order: 4;
+      font-size: 12px;
+    }
+  }
+
+  /* A phone on its side: back to one row. Must follow the query above. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .nav-bar {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      padding: 10px 20px;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      width: auto;
+    }
+
+    .nav-break {
+      display: none;
+    }
+
+    .brand,
+    .nav-links,
+    .nav-cta,
+    .nav-link {
+      order: 0;
+    }
+
+    .brand {
+      max-width: none;
+      flex-wrap: nowrap;
+    }
+
+    .nav-cta {
+      margin-left: 0;
+    }
+  }
+</style>

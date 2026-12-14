@@ -17,3 +17,6 @@ pnpm-debug.log*
 
 # macOS
 .DS_Store
+
+# local scratch (resumes, drafts) — never commit
+temp/
